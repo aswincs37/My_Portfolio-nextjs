@@ -1,135 +1,116 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import ProjectCard from "./ProjectCard";
-import ProjectTag from "./ProjectTag";
-import { motion, useInView } from "framer-motion";
+import Reveal from "./Reveal";
+import { projects } from "../data";
 
-const projectsData = [
-  {
-    id: 1,
-    title: "React Portfolio Website",
-    description: "My Prtfolio Making with React",
-    image: "/images/projects/1.png",
-    tag: ["All", "Web"],
-    gitUrl: "/",
-    previewUrl: "/",
-  },
-  {
-    id: 2,
-    title: "E-commerce Mobile Application",
-    description: "Application developed by using flutter and firebase.",
-    image: "/images/projects/2.png",
-    tag: ["All", "Mobile"],
-    gitUrl: "/",
-    previewUrl: "/",
-  },
-  {
-    id: 3,
-    title: "Chatting Application",
-    description: "Build a chatting application named 'TalkLoop' using flutter and firebase.   ",
-    image: "/images/projects/3.png",
-    tag: ["All", "Mobile"],
-    gitUrl: "/",
-    previewUrl: "/",
-  },
-  {
-    id: 4,
-    title: "Food Ordering Application",
-    description: "Python DJango framework is used for developing.",
-    image: "/images/projects/4.png",
-    tag: ["All", "Web"],
-    gitUrl: "/",
-    previewUrl: "/",
-  },
-  {
-    id: 5,
-    title: "WhatsApp,Instagram UI Build's",
-    description: "Using flutter frameworks",
-    image: "/images/projects/5.png",
-    tag: ["All", "Mobile"],
-    gitUrl: "/",
-    previewUrl: "/",
-  },
-  {
-    id: 6,
-    title: "Electro Sign Application",
-    description: "Its a web app for sign electronically into digital documents",
-    image: "/images/projects/7.png",
-    tag: ["All", "Web"],
-    gitUrl: "/",
-    previewUrl: "/",
-  },
-  {
-    id: 7,
-    title: "E-commerce Web Application",
-    description: "It's a web application for purchasing all item on online.Using PHP and Mysql.",
-    image: "/images/projects/6.png",
-    tag: ["All", "Web"],
-    gitUrl: "/",
-    previewUrl: "/",
-  },
-];
+const FILTERS = ["All", "Web", "Mobile"];
+
+// Column spans on a 6-column grid: a wide 4+2 opening row, then rows of three,
+// with the tail re-balanced into halves so no row is left with a gap.
+const spansFor = (n) => {
+  if (n <= 3) return Array(n).fill(6 / n);
+  const rest = n - 2;
+  const rem = rest % 3;
+  const halves = rem === 0 ? 0 : rem === 2 ? 2 : 4;
+  return [4, 2, ...Array(rest - halves).fill(2), ...Array(halves).fill(3)];
+};
+
+const SPAN_CLASS = { 2: "md:col-span-2", 3: "md:col-span-3", 4: "md:col-span-4", 6: "md:col-span-6" };
+
+const INITIAL_COUNT = 8;
 
 const ProjectsSection = () => {
-  const [tag, setTag] = useState("All");
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-
-  const handleTagChange = (newTag) => {
-    setTag(newTag);
-  };
-
-  const filteredProjects = projectsData.filter((project) =>
-    project.tag.includes(tag)
-  );
-
-  const cardVariants = {
-    initial: { y: 50, opacity: 0 },
-    animate: { y: 0, opacity: 1 },
-  };
+  const [filter, setFilter] = useState("All");
+  const [showAll, setShowAll] = useState(false);
+  const matching = projects.filter((p) => filter === "All" || p.category === filter);
+  const visible = showAll
+    ? matching
+    : matching.filter((p) => !p.archived).slice(0, INITIAL_COUNT);
+  const hiddenCount = matching.length - visible.length;
 
   return (
-    <section id="projects">
-      <h2 className="text-center text-4xl font-bold text-white mt-4 mb-8 md:mb-12">
-        My Projects
-      </h2>
-      <div className="text-white flex flex-row justify-center items-center gap-2 py-6">
-        <ProjectTag
-          onClick={handleTagChange}
-          name="All"
-          isSelected={tag === "All"}
-        />
-        <ProjectTag
-          onClick={handleTagChange}
-          name="Web"
-          isSelected={tag === "Web"}
-        />
-        <ProjectTag
-          onClick={handleTagChange}
-          name="Mobile"
-          isSelected={tag === "Mobile"}
-        />
-      </div>
-      <ul ref={ref} className="grid md:grid-cols-3 gap-8 md:gap-12">
-        {filteredProjects.map((project, index) => (
-          <motion.li
-            key={index}
-            variants={cardVariants}
-            initial="initial"
-            animate={isInView ? "animate" : "initial"}
-            transition={{ duration: 0.3, delay: index * 0.4 }}
+    <section id="projects" className="container-page py-24">
+      <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <Reveal>
+          <p className="eyebrow">Selected work</p>
+          <h2 className="section-title mt-4">My projects</h2>
+          <p className="mt-4 max-w-md text-muted">
+            Web and mobile apps I&apos;ve built — from a shade-aware route planner in Japan to
+            e-commerce, real-time chat and club management.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <div
+            role="group"
+            aria-label="Filter projects"
+            className="inline-flex gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1"
           >
-            <ProjectCard
-              key={project.id}
-              title={project.title}
-              description={project.description}
-              imgUrl={project.image}
-              gitUrl={project.gitUrl}
-              previewUrl={project.previewUrl}
-            />
-          </motion.li>
-        ))}
-      </ul>
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                aria-pressed={filter === f}
+                className={`relative rounded-full px-5 py-2 text-sm font-medium transition-colors ${
+                  filter === f ? "text-white" : "text-muted hover:text-white"
+                }`}
+              >
+                {filter === f && (
+                  <motion.span
+                    layoutId="project-filter"
+                    className="absolute inset-0 rounded-full bg-white/10"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative">{f}</span>
+              </button>
+            ))}
+          </div>
+        </Reveal>
+      </div>
+
+      <LayoutGroup>
+        <motion.ul layout className="mt-12 grid gap-5 md:grid-cols-6">
+          <AnimatePresence mode="popLayout">
+            {visible.map((project, i) => {
+              const span = spansFor(visible.length)[i];
+              return (
+                <motion.li
+                  layout
+                  key={project.title}
+                  className={SPAN_CLASS[span]}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{ type: "spring", stiffness: 120, damping: 20, delay: i * 0.05 }}
+                >
+                  <ProjectCard project={project} featured={span >= 3} />
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
+        </motion.ul>
+      </LayoutGroup>
+
+      <div className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+        {hiddenCount > 0 && (
+          <button onClick={() => setShowAll(true)} className="btn-ghost">
+            Show all projects ({matching.length})
+          </button>
+        )}
+        <a
+          href="https://github.com/aswincs37?tab=repositories"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 text-sm text-muted transition hover:text-white"
+        >
+          More on GitHub
+          <ArrowUpRightIcon className="h-4 w-4" />
+        </a>
+      </div>
     </section>
   );
 };

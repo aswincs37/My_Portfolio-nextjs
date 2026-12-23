@@ -1,30 +1,41 @@
-# Portfolio Website
+# Aswin — portfolio
 
-This is a portfolio website built with Next.js and Tailwind CSS. It showcases your skills, projects, and achievements in an elegant and responsive design.
+My personal portfolio: a one-page site showing my projects, skills and a contact form.
 
-## Installation
+**Stack:** Next.js 15 (App Router) · React 19 · Tailwind CSS · Framer Motion · Resend (contact form)
 
-1. Clone the repository: `git clone https://github.com/judygab/nextjs-portfolio.git`
-2. Navigate to the project directory: `cd portfolio-website`
-3. Install the dependencies: `npm install`
+## Run locally
 
-## Usage
+```bash
+npm install
+npm run dev
+```
 
-1. Start the development server: `npm run dev`
-2. Open your browser and visit `http://localhost:3000` to view the website.
+Open http://localhost:3000.
 
-## Dependencies
+## Editing content
 
-The following dependencies are required for this project:
+All text, projects, skills, stats and links live in [`src/app/data.js`](src/app/data.js):
 
-- Next.js: A React framework for server-side rendering and static site generation.
-- Tailwind CSS: A highly customizable CSS framework.
-- React: A JavaScript library for building user interfaces.
-- React Icons: A collection of popular icons for React projects.
-- TypeScript: A typed superset of JavaScript that compiles to plain JavaScript.
-- Resend: Resend is the email API for developers.
+- **Projects:** set `gitUrl` / `previewUrl` to show the Code and Live buttons (leave `null` to hide them). `image: null` shows a generated placeholder. `archived: true` keeps a project out of the default view until "Show all" is clicked.
+- **Certifications:** add a credential link as `url` to make it clickable.
+- **Stats:** project and certification counts are calculated from the lists, so they stay accurate.
+
+Project screenshots go in `public/images/projects/`.
+
+## Contact form
+
+The form posts to `src/app/api/send/route.js`, which sends mail through the [Resend](https://resend.com) REST API. Set these environment variables in `.env.local` locally and in your hosting provider (e.g. Vercel → Project → Settings → Environment Variables):
+
+| Variable | Value |
+|---|---|
+| `RESEND_API_KEY` | Your Resend API key |
+| `FROM_EMAIL` | A sender address on a domain verified in Resend |
+
+## Deploy
+
+Push to GitHub and import the repository in Vercel, then add the environment variables above.
 
 ## License
 
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT). Feel free to use, modify, and distribute the code as per the terms of the license.
-
+MIT, see [LICENSE](LICENSE).

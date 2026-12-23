@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102 32" width="102" height="32" role="img" aria-label="ACS">
+  <defs>
+    <linearGradient id="acs-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <g fill="#ffffff">
+    <!-- A -->
+    <path d="M0 32 L11 0 H19 L30 32 H22 L15 11 L8 32 Z"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="8" stroke-linejoin="round">
+    <!-- C -->
+    <path d="M60 4 H52 A12 12 0 0 0 52 28 H60"/>
+    <!-- S -->
+    <path d="M86 4 H76 A6 6 0 0 0 76 16 H78 A6 6 0 0 1 78 28 H68"/>
+  </g>
+  <!-- brand dot -->
+  <rect x="93" y="24" width="8" height="8" rx="2" fill="url(#acs-g)"/>
+</svg>

@@ -2,41 +2,99 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    color-scheme: dark;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+  body {
+    @apply bg-ink-900 text-white antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    @apply bg-primary-500/40 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary-400 ring-offset-2 ring-offset-ink-900;
   }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-}
-/* Add this to your global CSS or a module */
-@keyframes slideIn {
-  from {
-    transform: translateY(20px);
-    opacity: 0;
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+
+  .text-gradient {
+    @apply bg-brand-gradient bg-clip-text text-transparent;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-sm font-medium text-primary-300;
+  }
+
+  .eyebrow::before {
+    content: "";
+    @apply h-px w-6 bg-primary-400;
+  }
+
+  .section-title {
+    @apply font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition duration-200 active:scale-[0.98];
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-gradient text-white shadow-[0_8px_30px_-8px] shadow-primary-500/60 hover:shadow-primary-500/80 hover:brightness-110;
+  }
+
+  .btn-ghost {
+    @apply btn border border-white/10 bg-white/[0.03] text-white hover:border-white/25 hover:bg-white/[0.07];
+  }
+
+  /* Glass surface with a 1px light edge */
+  .surface {
+    @apply rounded-3xl border border-white/[0.07] bg-ink-850/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)];
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-ink-950/60 px-4 py-3 text-sm text-white placeholder-white/30 transition focus:border-primary-400/60 focus:outline-none focus:ring-4 focus:ring-primary-500/[0.15];
   }
 }
 
-.slide-in {
-  animation: slideIn 0.5s ease forwards;
+/* Subtle film grain over the whole page */
+.grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

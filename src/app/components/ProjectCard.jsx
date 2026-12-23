@@ -1,34 +1,94 @@
 import React from "react";
-import { CodeBracketIcon, EyeIcon } from "@heroicons/react/24/outline";
-import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRightIcon, CodeBracketIcon } from "@heroicons/react/24/outline";
 
-const ProjectCard = ({ imgUrl, title, description, gitUrl, previewUrl }) => {
+// Shown for projects without a screenshot: a branded panel with the project's initials.
+const Placeholder = ({ title, stack }) => {
+  const initials = title
+    .split(/[\s—-]+/)
+    .filter((w) => /^[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
   return (
-    <div>
-      <div
-        className="h-52 md:h-72 rounded-t-xl relative group"
-        style={{ background: `url(${imgUrl})`, backgroundSize: "cover" }}
-      >
-        <div className="overlay items-center justify-center absolute top-0 left-0 w-full h-full bg-[#181818] bg-opacity-0 hidden group-hover:flex group-hover:bg-opacity-80 transition-all duration-500 ">
-          <Link
-            href={gitUrl}
-            className="h-14 w-14 mr-2 border-2 relative rounded-full border-[#ADB7BE] hover:border-white group/link"
-          >
-            <CodeBracketIcon className="h-10 w-10 text-[#ADB7BE] absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2  cursor-pointer group-hover/link:text-white" />
-          </Link>
-          <Link
-            href={previewUrl}
-            className="h-14 w-14 border-2 relative rounded-full border-[#ADB7BE] hover:border-white group/link"
-          >
-            <EyeIcon className="h-10 w-10 text-[#ADB7BE] absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2  cursor-pointer group-hover/link:text-white" />
-          </Link>
-        </div>
-      </div>
-      <div className="text-white rounded-b-xl mt-3 bg-[#181818]py-6 px-4">
-        <h5 className="text-xl font-semibold mb-2">{title}</h5>
-        <p className="text-[#ADB7BE]">{description}</p>
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-ink-950">
+      <div className="absolute -left-10 -top-16 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(168,85,247,0.45),transparent)] transition duration-700 group-hover:translate-x-6" />
+      <div className="absolute -bottom-20 -right-10 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(236,72,153,0.35),transparent)] transition duration-700 group-hover:-translate-x-6" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:28px_28px]" />
+      <div className="relative flex h-full flex-col items-center justify-center gap-3">
+        <span className="font-display text-6xl font-semibold tracking-tight text-white/90">{initials}</span>
+        <span className="text-xs tracking-wide text-white/50">{stack.join(" · ")}</span>
       </div>
     </div>
+  );
+};
+
+const ProjectCard = ({ project, featured = false }) => {
+  const { title, description, image, stack, category, gitUrl, previewUrl } = project;
+
+  return (
+    <article className="group surface flex h-full flex-col overflow-hidden p-2 transition duration-300 hover:-translate-y-1 hover:border-primary-400/25 hover:shadow-[0_20px_60px_-25px] hover:shadow-primary-500/40">
+      <div
+        className={`relative overflow-hidden rounded-[1.25rem] bg-ink-950 ${
+          featured ? "aspect-[16/10]" : "aspect-[4/3] md:aspect-auto md:min-h-[240px] md:flex-1"
+        }`}
+      >
+        {image ? (
+          <Image
+            src={image}
+            alt={`Screenshot of ${title}`}
+            fill
+            sizes={featured ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
+            className="object-cover object-top transition duration-700 ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <Placeholder title={title} stack={stack} />
+        )}
+        <span className="absolute left-3 top-3 rounded-md bg-ink-900/80 px-2.5 py-1 text-xs font-medium text-white/90 backdrop-blur">
+          {category}
+        </span>
+      </div>
+
+      <div className={`flex flex-col px-4 pb-4 pt-5 ${featured ? "flex-1" : ""}`}>
+        <h3 className="font-display text-xl font-semibold tracking-tight text-white">{title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
+
+        <div className="mt-auto flex items-end justify-between gap-4 pt-5">
+          <ul className="flex flex-wrap gap-1.5">
+            {stack.map((s) => (
+              <li key={s} className="rounded-md bg-white/[0.05] px-2 py-1 text-xs text-white/70">
+                {s}
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex shrink-0 gap-1.5">
+            {gitUrl && (
+              <a
+                href={gitUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Source code for ${title}`}
+                className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-muted transition hover:border-white/30 hover:text-white"
+              >
+                <CodeBracketIcon className="h-5 w-5" />
+              </a>
+            )}
+            {previewUrl && (
+              <a
+                href={previewUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Live preview of ${title}`}
+                className="grid h-10 w-10 place-items-center rounded-xl bg-brand-gradient text-white transition hover:brightness-110"
+              >
+                <ArrowUpRightIcon className="h-5 w-5" />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
   );
 };
 

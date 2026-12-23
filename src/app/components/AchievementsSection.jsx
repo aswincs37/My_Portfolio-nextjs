@@ -1,121 +1,73 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-import Image from "next/image"; // Import Image component for displaying icons
-import { motion } from "framer-motion"; // Import motion for animations
+import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { animate, useInView } from "framer-motion";
+import Reveal from "./Reveal";
+import { stats, techStack } from "../data";
 
-const AnimatedNumbers = dynamic(
-  () => import("react-animated-numbers"),
-  { ssr: false }
-);
-
-const achievementsList = [
-  {
-    metric: "Projects",
-    value: "50",
-    postfix: "+",
-  },
-  {
-    metric: "Certificates",
-    value: "5",
-    postfix: "+",
-  },
-  {
-    metric: "Years",
-    value: "2",
-    postfix: "+",
-  },
-  {
-    metric: "Know about",
-    icons: [
-      "javascript.png",
-      "ts.png",
-      "dart.png",
-      "python.png",
-      "flutter.png",
-      "react.png",
-      "mui.png",
-      "mysql.png",
-      "firebase.png", 
-    ],
-  },
-];
-
-const AchievementsSection = () => {
-  const [isVisible, setIsVisible] = useState(false);
+const Counter = ({ to }) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true });
+  const [value, setValue] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const achievementsSection = document.getElementById("achievements-section");
-      const sectionPosition = achievementsSection.getBoundingClientRect().top;
-      const viewportHeight = window.innerHeight;
+    if (!inView) return;
+    const controls = animate(0, to, {
+      duration: 1.6,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate: (v) => setValue(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, to]);
 
-      if (sectionPosition < viewportHeight * 0.8) {
-        setIsVisible(true);
-        window.removeEventListener("scroll", handleScroll); // Clean up to prevent repeated calls
-      }
-    };
+  return <span ref={ref}>{value}</span>;
+};
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll); // Clean up on unmount
-  }, []);
-
+const AchievementsSection = () => {
   return (
-    <div className="py-8 px-4 xl:gap-16 sm:py-16 xl:px-16" id="achievements-section">
-      <div className="sm:border-[#33353F] sm:border rounded-md py-8 px-16 flex flex-col sm:flex-row items-center justify-between">
-        {achievementsList.map((achievement, index) => (
-          <div
-            key={index}
-            className="flex flex-col items-center justify-center mx-4 my-4 sm:my-0"
-          >
-            {achievement.value ? (
-              <h2 className="text-white text-4xl font-bold flex flex-row">
-                <AnimatedNumbers
-                  includeComma
-                  animateToNumber={parseInt(achievement.value)}
-                  locale="en-US"
-                  className="text-white text-4xl font-bold"
-                  configs={(_, index) => ({
-                    mass: 1,
-                    friction: 100,
-                    tensions: 140 * (index + 1),
-                  })}
-                />
-                {achievement.postfix}
-              </h2>
-            ) : (
-<div
-  className="grid gap-4 items-center justify-center mx-4 my-4 sm:my-0
-             grid-cols-3 sm:grid-cols-3 sm:grid-cols-3 lg:grid-cols-6"
-  id="achievements-section"
->
-  {achievement.icons?.map((icon, i) => {
-    return (
-      <motion.div
-        key={i}
-        initial={{ opacity: 0, y: -20 }}
-        animate={isVisible ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.5, delay: i * 0.3 }}
-        className="flex justify-center items-center"
-      >
-        <Image
-          src={`/images/${icon}`}
-          alt={`${icon.split(".")[0]} icon`}
-          width={40}
-          height={40}
-          className="object-contain ml-2"
-        />
-      </motion.div>
-    );
-  })}
-</div>
-
-            )}
-            <p className="text-[#ADB7BE] text-base">{achievement.metric}</p>
-          </div>
+    <section aria-label="Highlights" className="container-page pb-24">
+      <div className="grid gap-4 sm:grid-cols-3">
+        {stats.map((s, i) => (
+          <Reveal key={s.label} delay={i * 0.08} className="surface px-7 py-8">
+            <p className="font-display text-5xl font-semibold tracking-tight tabular-nums text-white">
+              <Counter to={s.value} />
+              <span className="text-gradient">{s.suffix}</span>
+            </p>
+            <p className="mt-2 text-sm text-muted">{s.label}</p>
+          </Reveal>
         ))}
       </div>
-    </div>
+
+      <Reveal delay={0.2} className="surface mt-4 overflow-hidden py-6">
+        <p className="mb-5 px-7 text-sm text-muted">Tools I work with</p>
+        <div className="relative [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+          <ul className="flex w-max animate-marquee gap-3 hover:[animation-play-state:paused]">
+            {[...techStack, ...techStack].map((t, i) => (
+              <li
+                key={i}
+                aria-hidden={i >= techStack.length}
+                className="flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-2.5"
+              >
+                {t.icon ? (
+                  <Image
+                    src={`/images/${t.icon}`}
+                    alt=""
+                    width={22}
+                    height={22}
+                    className="h-[22px] w-[22px] object-contain"
+                  />
+                ) : (
+                  <span className="grid h-[22px] w-[22px] place-items-center">
+                    <span className="h-2.5 w-2.5 rounded-[3px] bg-brand-gradient" />
+                  </span>
+                )}
+                <span className="whitespace-nowrap text-sm text-white/80">{t.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Reveal>
+    </section>
   );
 };
 

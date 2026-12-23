@@ -3,83 +3,149 @@ import React from "react";
 import Image from "next/image";
 import { TypeAnimation } from "react-type-animation";
 import { motion } from "framer-motion";
-import Link from "next/link";
+import { ArrowDownTrayIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
+import { profile, socials } from "../data";
+import { socialIcons } from "./Icons";
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  show: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 80, damping: 18, delay: 0.1 + i * 0.1 },
+  }),
+};
 
 const HeroSection = () => {
   return (
-    <section className="lg:py-16">
-      <div className="grid grid-cols-1 sm:grid-cols-12">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="col-span-8 place-self-center text-center sm:text-left justify-self-start"
-        >
-          <h1 className="text-white mb-4 text-4xl sm:text-5xl lg:text-8xl lg:leading-normal font-extrabold">
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-secondary-600">
-              Hello, I&apos;m{" "}
+    <section className="relative isolate pb-16 pt-32 sm:pt-40 lg:pb-24">
+      {/* Ambient light */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[620px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(168,85,247,0.22),transparent)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-1/3 -z-10 h-[420px] w-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(236,72,153,0.14),transparent)]"
+      />
+
+      <div className="container-page grid items-center gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <motion.p
+            variants={fadeUp}
+            initial="hidden"
+            animate="show"
+            custom={0}
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-muted"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-pulse-dot rounded-full bg-emerald-400" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            <br></br>
-            <TypeAnimation
-              sequence={[
-                "Aswin",
-                1000,
-                "Web Developer",
-                1000,
-                "Mobile Developer",
-                1000,
-                "UI/UX Designer",
-                1000,
-              ]}
-              wrapper="span"
-              speed={50}
-              repeat={Infinity}
-            />
-          </h1>
-          <p className="text-[#ADB7BE] text-base sm:text-lg mb-6 lg:text-xl">
-  I am a dedicated developer skilled in building dynamic and responsive applications. 
-  My expertise includes Flutter for mobile development, state management for efficient 
-  app performance, React and Next.js for front-end development, Material-UI for 
-  modern interfaces, GitHub for version control, and ChatGPT for integrating intelligent 
-  conversational experiences.
-</p>
+            Open to new opportunities
+          </motion.p>
 
-          <div>
-            <Link
-              href="/#contact"
-              className="px-6 inline-block py-3 w-full sm:w-fit rounded-full mr-4 bg-gradient-to-br from-primary-500 to-secondary-500 hover:bg-slate-200 text-white"
-            >
-              Hire Me
-            </Link>
+          <motion.h1
+            variants={fadeUp}
+            initial="hidden"
+            animate="show"
+            custom={1}
+            className="font-display text-5xl font-semibold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl"
+          >
+            Hello, I&apos;m <span className="text-gradient">{profile.name}</span>
+            <span className="mt-3 block min-h-[1.1em] text-3xl font-medium text-white/80 sm:text-4xl lg:text-5xl">
+              <TypeAnimation
+                sequence={profile.roles}
+                wrapper="span"
+                speed={45}
+                repeat={Infinity}
+                cursor
+              />
+            </span>
+          </motion.h1>
 
+          <motion.p
+            variants={fadeUp}
+            initial="hidden"
+            animate="show"
+            custom={2}
+            className="mt-7 max-w-xl text-lg leading-relaxed text-muted"
+          >
+            {profile.intro}
+          </motion.p>
 
-           <Link
-            href="/myCV.pdf"
-            className="px-1 inline-block py-1 w-full sm:w-fit rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 hover:bg-slate-800 text-white mt-3"
-            download
-            >
-  <span className="block bg-[#121212] hover:bg-slate-800 rounded-full px-5 py-2">
-    Download CV
-  </span>
-</Link>
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            animate="show"
+            custom={3}
+            className="mt-9 flex flex-col gap-3 sm:flex-row"
+          >
+            <a href="#contact" className="btn-primary group">
+              Hire me
+              <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </a>
+            <a href={profile.cv} download className="btn-ghost">
+              <ArrowDownTrayIcon className="h-4 w-4" />
+              Download CV
+            </a>
+          </motion.div>
 
+          <motion.ul
+            variants={fadeUp}
+            initial="hidden"
+            animate="show"
+            custom={4}
+            className="mt-10 flex items-center gap-2"
+          >
+            {socials.map((s) => {
+              const Icon = socialIcons[s.icon];
+              return (
+                <li key={s.name}>
+                  <a
+                    href={s.href}
+                    target={s.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    aria-label={s.name}
+                    className="grid h-11 w-11 place-items-center rounded-xl border border-white/10 text-muted transition hover:-translate-y-0.5 hover:border-primary-400/50 hover:text-white"
+                  >
+                    <Icon />
+                  </a>
+                </li>
+              );
+            })}
+          </motion.ul>
+        </div>
 
-          </div>
-        </motion.div>
         <motion.div
-          initial={{ opacity: 0, scale: 0.5 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="col-span-4 place-self-center mt-4 lg:mt-0"
+          initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 60, damping: 16, delay: 0.25 }}
+          className="relative mx-auto w-full max-w-[380px] lg:col-span-5 lg:max-w-none"
         >
-          <div className="rounded-full bg-[#18181] w-[250px] h-[250px] lg:w-[500px] lg:h-[500px] relative">
-            <Image
-              src="/images/dp.png"
-              alt="hero image"
-              className="absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
-              width={500}
-              height={500}
-            />
+          <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-brand-gradient opacity-25 blur-3xl" />
+          <div className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-gradient-to-b from-ink-800 to-ink-950 p-2">
+            <div className="relative aspect-[856/885] overflow-hidden rounded-[2rem] bg-[radial-gradient(circle_at_50%_30%,rgba(168,85,247,0.25),transparent_70%)]">
+              <Image
+                src="/images/dp.png"
+                alt="Portrait of Aswin"
+                fill
+                priority
+                sizes="(min-width: 1024px) 40vw, 380px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="surface absolute -bottom-5 -left-4 flex items-center gap-3 px-4 py-3 backdrop-blur-xl sm:-left-8">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-gradient font-display text-lg font-semibold">
+              3+
+            </span>
+            <span className="text-sm leading-tight text-muted">
+              years building
+              <br />
+              <span className="text-white">mobile &amp; web apps</span>
+            </span>
           </div>
         </motion.div>
       </div>
